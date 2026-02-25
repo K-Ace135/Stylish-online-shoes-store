@@ -171,3 +171,103 @@
   });
 
 })(jQuery);
+
+$(document).ready(function() {
+
+  // --- 1. Check Logged-In State on Page Load ---
+  if (localStorage.getItem('isLoggedIn') === 'true') {
+    // If logged in, change the User Icon to act as a Logout button
+    var userIcon = $('.user-items a[data-bs-target="#modallogin"]');
+    
+    // Remove the modal triggers and change functionality
+    userIcon.removeAttr('data-bs-toggle');
+    userIcon.removeAttr('data-bs-target');
+    userIcon.attr('href', '#');
+    userIcon.attr('id', 'logout-btn');
+    userIcon.attr('title', 'Logout');
+
+    // Add logout functionality
+    $(document).on('click', '#logout-btn', function(e) {
+      e.preventDefault();
+      localStorage.removeItem('isLoggedIn');
+      localStorage.removeItem('userEmail');
+      alert('You have been logged out successfully.');
+      window.location.reload(); // Reload to reset the UI
+    });
+  }
+
+  // --- 2. Validation Regex Patterns ---
+  // standard email format
+  const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/; 
+  // Minimum 6 characters, at least 1 number
+  const passwordRegex = /^(?=.*\d).{6,}$/; 
+
+
+  // --- 3. Handle Login Form ---
+  $('#login-submit-btn').on('click', function(e) {
+    e.preventDefault();
+    
+    // Grab values (your template uses name="username" for the email field)
+    var email = $('#login-form input[name="username"]').val();
+    var password = $('#login-form input[name="password"]').val();
+
+    // Validate Email
+    if (!emailRegex.test(email)) {
+      alert("Please enter a valid email address.");
+      return;
+    }
+
+    // Validate Password
+    if (!passwordRegex.test(password)) {
+      alert("Invalid password. Password must be at least 6 characters long and include at least one number.");
+      return;
+    }
+
+    // Simulate successful login by saving to local storage
+    localStorage.setItem('isLoggedIn', 'true');
+    localStorage.setItem('userEmail', email);
+    
+    alert("Login successful! Redirecting...");
+    
+    // Redirect to home page
+    window.location.href = 'index.html';
+  });
+
+
+  // --- 4. Handle Register Form ---
+  $('#register-form').on('submit', function(e) {
+    e.preventDefault();
+    
+    var email = $('input[name="email"]').val();
+    var password = $('input[name="password"]').val();
+    var confirmPassword = $('input[name="confirm_password"]').val();
+
+    // Validate Email
+    if (!emailRegex.test(email)) {
+      alert("Please enter a valid email address.");
+      return;
+    }
+
+    // Validate Password
+    if (!passwordRegex.test(password)) {
+      alert("Password must be at least 6 characters long and include at least one number.");
+      return;
+    }
+
+    // Check if passwords match
+    if(password !== confirmPassword) {
+      alert("Passwords do not match. Please try again.");
+      return;
+    }
+
+    // Simulate successful registration & auto-login
+    localStorage.setItem('isLoggedIn', 'true');
+    localStorage.setItem('userEmail', email);
+
+    alert("Registration successful! Logging you in...");
+    
+    // Redirect to home page
+    window.location.href = 'index.html';
+  });
+
+});
